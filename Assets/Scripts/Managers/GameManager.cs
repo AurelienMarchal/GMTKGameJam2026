@@ -1,0 +1,221 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class GameManager : MonoBehaviour
+{
+
+    [SerializeField]
+    BoardManager boardManager;
+
+    [SerializeField]
+    GameLayout startingLayout;
+
+    List<GameLayout> gameLayouts;
+
+    [SerializeField]
+    List<CharacterActionSequence> characterActionSequencesToExecute;
+    
+    int currentTurn = 0;
+
+    int currentCaracterNum = 0;
+
+    GameLayout currentGameLayout; 
+
+    bool waitingForAnimation = false;
+
+    public bool stopped
+    {
+        get;
+        private set;
+    }
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        currentTurn = 0;
+        currentCaracterNum = 0;
+        gameLayouts = new List<GameLayout>();
+        boardManager.GenerateBoard(startingLayout);
+        boardManager.animationFinished.AddListener(() => waitingForAnimation = false);
+        currentGameLayout = startingLayout.DeepClone();
+        gameLayouts.Add(currentGameLayout);
+        waitingForAnimation = false;
+        stopped = true;
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        if (waitingForAnimation)
+        {
+            return;
+        }
+
+        if (stopped)
+        {
+            return;
+        }
+
+        Step();
+    }
+
+    public void Stop()
+    {
+        stopped = true;
+        boardManager.ForceFinishAnimation();
+    }
+
+    public void Play()
+    {
+        stopped = false;
+    }
+
+    public void Reset()
+    {
+        stopped = true;
+        gameLayouts = new List<GameLayout>();
+        
+        currentGameLayout = startingLayout.DeepClone();
+        gameLayouts.Add(currentGameLayout);
+        waitingForAnimation = false;
+        currentTurn = 0;
+        currentCaracterNum = 0;
+
+        for (int i = 0; i < currentGameLayout.characters.Length; i++)
+        {
+            boardManager.UpdateCharacter(currentGameLayout.characters[i], i, false);
+        }
+
+    }
+
+    public void Step(bool playAnimation = true)
+    {
+        if (waitingForAnimation)
+        {
+            return;
+        }
+
+        var currentCharacterActionSequence = characterActionSequencesToExecute[currentCaracterNum];
+
+        if(currentTurn >= currentCharacterActionSequence.characterActions.Count)
+        {
+            return;
+        }
+
+        var newCharacterAction = currentCharacterActionSequence.characterActions[currentTurn];
+
+        Debug.Log($"currentTurn : {currentTurn}, currentCaracterNum : {currentCaracterNum}, newCharacterAction : {newCharacterAction}");
+
+        var newGameLayout = ExecuteCharacterAction(currentGameLayout, newCharacterAction, currentCaracterNum);
+
+        if(newGameLayout == null)
+        {
+            return;
+        }
+
+        boardManager.UpdateCharacter(newGameLayout.characters[currentCaracterNum], currentCaracterNum, playAnimation);
+
+        waitingForAnimation = playAnimation;
+
+        gameLayouts.Add(newGameLayout);
+        currentGameLayout = newGameLayout;
+        
+        currentCaracterNum++;
+
+        if(currentCaracterNum >= currentGameLayout.characters.Length)
+        {
+            currentCaracterNum = 0;
+            currentTurn ++;
+        }
+    }
+
+    GameLayout ExecuteCharacterAction(GameLayout gameLayout, CharacterAction characterAction, int characterNum)
+    {
+        if (gameLayout.characters.Length <= characterNum)
+        {
+            return null;
+        }
+
+        var gameLayoutCopy = gameLayout.DeepClone();
+
+        var character = gameLayoutCopy.characters[characterNum];
+
+        var newGridX = character.gridX;
+        var newGridY = character.gridY;
+        
+        switch (characterAction)
+        {
+            case CharacterAction.GoNorth:
+                newGridY --;
+                character.direction = Direction.North;
+                break;
+            case CharacterAction.GoEast:
+                newGridX ++;
+                character.direction = Direction.East;
+                break;
+            case CharacterAction.GoWest:
+                newGridX --;
+                character.direction = Direction.West;
+                break;
+            case CharacterAction.GoSouth:
+                newGridY ++;
+                character.direction = Direction.South;
+                break;
+            default:
+                break;
+        }
+
+        var result = CheckForCollision(gameLayoutCopy, newGridX, newGridY, characterNum);
+
+        if (!result)
+        {
+            character.gridX = newGridX;
+            character.gridY = newGridY;
+        }
+
+
+        return gameLayoutCopy;
+    }
+
+    bool CheckForCollision(GameLayout gameLayout, int gridX, int gridY, int characterNum)
+    {   
+
+        for (int i = 0; i < gameLayout.characters.Length; i++)
+        {
+            if(i == characterNum)
+            {
+                continue;
+            }
+
+            var otherCharacter = gameLayout.characters[i];
+
+            if(gridX == otherCharacter.gridX && gridY == otherCharacter.gridY)
+            {
+                return true;
+            }
+        }
+
+        foreach (var character in gameLayout.characters)
+        {
+            if(gridX == character.goalX && gridY == character.goalY)
+            {
+                return false;
+            }
+        }
+
+        
+        if(gridX >= gameLayout.boardSizeX || gridX < 0 || gridY >= gameLayout.boardSizeY || gridY < 0)
+        {
+            return true;
+        }
+
+
+
+
+
+
+        return false;
+
+
+    }
+}

@@ -83,9 +83,9 @@ public class CharacterManager : MonoBehaviour
         float angle = character.direction switch
         {
             Direction.North => 0f,
-            Direction.East  => 90f,
+            Direction.East  => -90f,
             Direction.South => 180f,
-            Direction.West  => -90f,
+            Direction.West  => 90f,
             _ => 0f
         };
 

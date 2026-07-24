@@ -2,5 +2,5 @@ using UnityEngine;
 
 public enum CharacterAction
 {
-    GoNorth, GoEast, GoWest, GoSouth
+    None, GoNorth, GoEast, GoWest, GoSouth, 
 }

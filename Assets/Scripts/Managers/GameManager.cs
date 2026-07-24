@@ -1,8 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum GamePhase
+{
+    Play, Build
+}
+
+
 public class GameManager : MonoBehaviour
 {
+    public GamePhase gamePhase = GamePhase.Build;
 
     [SerializeField]
     BoardManager boardManager;
@@ -41,26 +48,39 @@ public class GameManager : MonoBehaviour
         gameLayouts.Add(currentGameLayout);
         waitingForAnimation = false;
         stopped = true;
+        gamePhase = GamePhase.Build;
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (waitingForAnimation)
+        if(gamePhase == GamePhase.Play)
         {
-            return;
-        }
+            if (waitingForAnimation)
+            {
+                return;
+            }
 
-        if (stopped)
+            if (stopped)
+            {
+                return;
+            }
+
+            Step();
+        }
+        else if (gamePhase == GamePhase.Build)
         {
-            return;
+            
         }
-
-        Step();
+        
     }
 
     public void Stop()
     {
+        if(gamePhase != GamePhase.Play)
+        {
+            return;
+        }
         stopped = true;
         boardManager.ForceFinishAnimation();
     }
@@ -68,10 +88,19 @@ public class GameManager : MonoBehaviour
     public void Play()
     {
         stopped = false;
+        if(gamePhase != GamePhase.Play)
+        {
+            gamePhase = GamePhase.Play;
+        }
     }
 
     public void Reset()
     {
+        if(gamePhase != GamePhase.Play)
+        {
+            return;
+        }
+
         stopped = true;
         gameLayouts = new List<GameLayout>();
         
@@ -85,6 +114,8 @@ public class GameManager : MonoBehaviour
         {
             boardManager.UpdateCharacter(currentGameLayout.characters[i], i, false);
         }
+
+        gamePhase = GamePhase.Build;
 
     }
 
@@ -150,11 +181,11 @@ public class GameManager : MonoBehaviour
                 character.direction = Direction.North;
                 break;
             case CharacterAction.GoEast:
-                newGridX ++;
+                newGridX --;
                 character.direction = Direction.East;
                 break;
             case CharacterAction.GoWest:
-                newGridX --;
+                newGridX ++;
                 character.direction = Direction.West;
                 break;
             case CharacterAction.GoSouth:

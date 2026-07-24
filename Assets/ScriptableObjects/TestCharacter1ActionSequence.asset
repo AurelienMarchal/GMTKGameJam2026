@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8398c0564d0f98b47ad5813e9036b330, type: 3}
   m_Name: TestCharacter1ActionSequence
   m_EditorClassIdentifier: Assembly-CSharp::CharacterActionSequence
-  characterActions: 000000000000000001000000000000000200000000000000000000000000000000000000
+  characterActions: 010000000100000001000000000000000200000000000000000000000000000000000000

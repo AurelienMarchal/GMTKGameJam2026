@@ -1,8 +1,20 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
+[Serializable]
+public struct CharacterSprites
+{
+    public Direction direction;
+    public List<Sprite> sprites;
+}
+
+
 public class CharacterManager : MonoBehaviour
 {
+    [SerializeField]
+    SpriteRenderer spriteRenderer;
     private Character character;
 
     
@@ -11,6 +23,21 @@ public class CharacterManager : MonoBehaviour
     private bool playingAnimation = false;
 
     public UnityEvent animationFinished = new UnityEvent();
+
+    [SerializeField]
+    private CharacterSprites[] characterSprites;
+
+    private Dictionary<Direction, List<Sprite>> spritesByDirections;
+
+
+
+    void Awake()
+    {
+        spritesByDirections = new Dictionary<Direction, List<Sprite>>();
+
+        foreach (var pair in characterSprites)
+            spritesByDirections[pair.direction] = pair.sprites;
+    }
 
     public void ForceFinishAnimation()
     {
@@ -28,7 +55,9 @@ public class CharacterManager : MonoBehaviour
 
         this.character = character;
         this.goalPosition = goalPosition;
-        UpdateDirection();
+
+        spriteRenderer.sprite = spritesByDirections[character.direction][0];
+       
 
         if (!playAnimation)
         {
@@ -74,22 +103,6 @@ public class CharacterManager : MonoBehaviour
             this.transform.localPosition = this.transform.localPosition + (direction * distanceToTravelInFrame);
         }
 
-    }
-
-
-
-    void UpdateDirection()
-    {
-        float angle = character.direction switch
-        {
-            Direction.North => 0f,
-            Direction.East  => -90f,
-            Direction.South => 180f,
-            Direction.West  => 90f,
-            _ => 0f
-        };
-
-        transform.rotation = Quaternion.Euler(0f, 0f, angle);
     }
 
 }

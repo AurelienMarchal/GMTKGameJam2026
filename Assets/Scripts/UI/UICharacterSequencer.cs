@@ -1,0 +1,135 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class UICharacterSequencer : MonoBehaviour
+{
+    public int size = 20;
+
+    public int characterNum;
+
+    [SerializeField]
+    GameObject sequencerTilePrefab;
+    
+    CharacterAction[] editableCharacterActionSequence;
+
+    Dictionary<int, int> editableCharacterActionSequenceGroupLenghtByIndex;
+
+    public List<UISequencerTile> uISequencerTiles;
+
+    void Awake()
+    {
+        editableCharacterActionSequence = new CharacterAction[size];
+        for (int i = 0; i < editableCharacterActionSequence.Length; i++)
+        {
+            editableCharacterActionSequence[i] = CharacterAction.None;
+        }
+        editableCharacterActionSequenceGroupLenghtByIndex = new Dictionary<int, int>();
+        Init();
+    }
+
+    void Init()
+    {
+        uISequencerTiles = new List<UISequencerTile>();
+
+        for (int i = 0; i < size; i++)
+        {
+            var tileInstance = Instantiate(sequencerTilePrefab, transform);
+
+            var uiSequencerTile = tileInstance.GetComponent<UISequencerTile>();
+
+            uiSequencerTile.characterNum = characterNum;
+
+            var droppableZone = tileInstance.GetComponent<DroppableZone>();
+
+            droppableZone.isAvailable = true;
+            droppableZone.SlotType = SlotType.Sequencer;
+            droppableZone.SlotIndex = i;
+            droppableZone.characterNum = characterNum;
+
+            uISequencerTiles.Add(uiSequencerTile);
+        }
+    }
+
+    void UpdateAccordingToActionSequence()
+    {
+        
+    }
+
+    void UpdateAccordingToEditableCharacterActionSequence()
+    {
+        for (int i = 0; i < uISequencerTiles.Count; i++)
+        {
+            var uiSequencerTile = uISequencerTiles[i];
+            if(i < editableCharacterActionSequence.Length)
+            {
+                uiSequencerTile.characterAction = editableCharacterActionSequence[i];
+            }
+        }
+    }
+
+    public bool CanAddEditableCharacterActions(int nb, int index)
+    {
+        if(index >= editableCharacterActionSequence.Length)
+        {
+            return false;
+        }
+
+        var maxIndex = Math.Min(index + nb, editableCharacterActionSequence.Length);
+
+        for (int i = index; i < maxIndex; i++)
+        {
+            if(editableCharacterActionSequence[i] != CharacterAction.None)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public void AddEditableCharacterActions(CharacterAction characterAction, int nb, int index)
+    {
+        var maxIndex = Math.Min(index + nb, editableCharacterActionSequence.Length);
+
+        for (int i = index; i < maxIndex; i++)
+        {
+            editableCharacterActionSequence[i] = characterAction;
+        }
+
+        editableCharacterActionSequenceGroupLenghtByIndex[index] = nb;
+
+        UpdateAccordingToEditableCharacterActionSequence();
+
+    }
+
+    public void RemoveCharacterActionsAtIndex(int index)
+    {
+        if (!editableCharacterActionSequenceGroupLenghtByIndex.ContainsKey(index))
+        {
+            return;
+        }
+
+        var nb = editableCharacterActionSequenceGroupLenghtByIndex[index];
+
+        var maxIndex = Math.Min(index + nb, editableCharacterActionSequence.Length);
+
+        for (int i = index; i < maxIndex; i++)
+        {
+            editableCharacterActionSequence[i] = CharacterAction.None;
+        }
+
+        editableCharacterActionSequenceGroupLenghtByIndex.Remove(index);
+
+        UpdateAccordingToEditableCharacterActionSequence();
+    }
+
+    public CharacterActionSequence GetEditedCharacterActionSequence()
+    {
+        var characterActionSequences = new CharacterActionSequence();
+        characterActionSequences.characterActions = new List<CharacterAction>(editableCharacterActionSequence);
+        return characterActionSequences;
+    }
+
+
+}

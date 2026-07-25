@@ -87,6 +87,7 @@ GameObject:
   - component: {fileID: 2826987902592621401}
   - component: {fileID: 5550682614431286981}
   - component: {fileID: 3066575144620058883}
+  - component: {fileID: 4416051391608099560}
   m_Layer: 5
   m_Name: SequencerTile
   m_TagString: Untagged
@@ -174,3 +175,19 @@ MonoBehaviour:
     sprite: {fileID: -7920856634613639344, guid: a2dc5203bceb8a44ab38c758dc9f2c68, type: 3}
   - action: 4
     sprite: {fileID: 6763454953463638839, guid: a2dc5203bceb8a44ab38c758dc9f2c68, type: 3}
+--- !u!114 &4416051391608099560
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5949098930891230073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a476a3e914f359418cb5e14d5980be7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DroppableZone
+  inventoryManager: {fileID: 0}
+  SlotIndex: 0
+  SlotType: 0
+  isAvailable: 1

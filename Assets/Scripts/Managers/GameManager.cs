@@ -15,6 +15,9 @@ public class GameManager : MonoBehaviour
     BoardManager boardManager;
 
     [SerializeField]
+    UISequencer uISequencer;
+
+    [SerializeField]
     GameLayout startingLayout;
 
     List<GameLayout> gameLayouts;
@@ -91,6 +94,13 @@ public class GameManager : MonoBehaviour
         if(gamePhase != GamePhase.Play)
         {
             gamePhase = GamePhase.Play;
+            characterActionSequencesToExecute.Clear();
+            for (int i = 0; i < currentGameLayout.characters.Length; i++)
+            {
+                var uICharacterSequencer = uISequencer.uICharacterSequencers[i];
+
+                characterActionSequencesToExecute.Add(uICharacterSequencer.GetEditedCharacterActionSequence());
+            }
         }
     }
 

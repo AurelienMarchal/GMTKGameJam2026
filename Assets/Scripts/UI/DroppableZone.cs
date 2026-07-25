@@ -1,27 +1,33 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class DroppableZone : MonoBehaviour, IDropHandler
+public class DroppableZone :
+    MonoBehaviour,
+    IDropHandler
 {
+
+    InventoryManager inventoryManager;
+
+    void Awake()
+    {
+        inventoryManager = FindFirstObjectByType<InventoryManager>();
+    }
+
+    public int SlotIndex;
+
+    public SlotType SlotType;
+
+    public int characterNum = -1;
+
+    public bool isAvailable = true;
+
     public void OnDrop(PointerEventData eventData)
     {
-        var item = eventData.pointerDrag
-            ?.GetComponent<DraggableItem>();
-
-        if (item == null)
-            return;
-
-        // Ask inventory model if move is valid
-        bool accepted = true;
-
-        if (accepted)
-        {
-            item.transform.SetParent(transform);
-            item.GetComponent<RectTransform>().anchoredPosition = Vector2.zero;
-        }
-        else
-        {
-            item.ReturnToOrigin();
-        }
+        inventoryManager.DropOn(this);
     }
+}
+
+public enum SlotType
+{
+    Sequencer, Inventory
 }

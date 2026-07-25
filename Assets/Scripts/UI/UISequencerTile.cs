@@ -4,24 +4,19 @@ using UnityEngine;
 using UnityEngine.UI;
 
 
-[Serializable]
-public struct ActionSprite
-{
-    public CharacterAction action;
-    public Sprite sprite;
-}
+
 
 
 public class UISequencerTile : MonoBehaviour
 {
 
+    public int characterNum;
+
     [SerializeField]
     Image characterActionImage;
 
-    [SerializeField]
-    private ActionSprite[] actionSprites;
-
-    private Dictionary<CharacterAction, Sprite> characterActionSprites;
+    private GlobalValueHolder globalValueHolder;
+    
 
     private CharacterAction _characterAction;
     public CharacterAction characterAction
@@ -37,17 +32,16 @@ public class UISequencerTile : MonoBehaviour
         }
     }
 
-    private void Awake()
-    {
-        characterActionSprites = new Dictionary<CharacterAction, Sprite>();
 
-        foreach (var pair in actionSprites)
-            characterActionSprites[pair.action] = pair.sprite;
+    void Awake()
+    {
+        globalValueHolder = FindFirstObjectByType<GlobalValueHolder>();
     }
 
+    
     void UpdateAccordingToCharacterAction()
     {
-        if (characterActionSprites.TryGetValue(characterAction, out Sprite sprite))
+        if (globalValueHolder.characterActionSprites.TryGetValue(characterAction, out Sprite sprite))
         {
             characterActionImage.sprite = sprite;
             characterActionImage.gameObject.SetActive(true);

@@ -17,12 +17,12 @@ MonoBehaviour:
   characters:
   - gridX: 2
     gridY: 4
-    direction: 3
+    direction: 0
     goalX: 2
     goalY: -1
   - gridX: 2
     gridY: 0
-    direction: 0
+    direction: 3
     goalX: 2
     goalY: 5
   items: []

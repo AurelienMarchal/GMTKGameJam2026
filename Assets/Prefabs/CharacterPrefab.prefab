@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 75f5f34dc1b5347e0b8351032682f224, type: 3}
+  m_Sprite: {fileID: 7595986285605212588, guid: a2741fc3dfd4a85489105e36d1152959, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -104,4 +104,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec4c3083adb6599449367ab4d60091cb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterManager
-  animationSpeed: 2
+  spriteRenderer: {fileID: 2381071016693109484}
+  animationFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  characterSprites:
+  - direction: 0
+    sprites:
+    - {fileID: 5902472224145541201, guid: a2741fc3dfd4a85489105e36d1152959, type: 3}
+  - direction: 2
+    sprites:
+    - {fileID: 1518413977272292722, guid: a2741fc3dfd4a85489105e36d1152959, type: 3}
+  - direction: 1
+    sprites:
+    - {fileID: 4608324168894639126, guid: a2741fc3dfd4a85489105e36d1152959, type: 3}
+  - direction: 3
+    sprites:
+    - {fileID: 7595986285605212588, guid: a2741fc3dfd4a85489105e36d1152959, type: 3}

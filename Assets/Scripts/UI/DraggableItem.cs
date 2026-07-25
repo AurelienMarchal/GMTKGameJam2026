@@ -1,24 +1,38 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
+[RequireComponent(typeof(CanvasGroup))]
 public class DraggableItem :
     MonoBehaviour,
     IBeginDragHandler,
     IDragHandler,
     IEndDragHandler
 {
+
     RectTransform rect;
-    Canvas canvas;
     CanvasGroup canvasGroup;
 
     Transform originalParent;
     Vector2 originalPosition;
 
+    Canvas dragCanvas;
+
+    
+    InventoryManager inventoryManager;
+
+    [SerializeField]
+    public CharacterAction characterAction;
+
+    [SerializeField]
+    public int nbOfAction;
+
     void Awake()
     {
+        inventoryManager = FindFirstObjectByType<InventoryManager>();
         rect = GetComponent<RectTransform>();
-        canvas = GetComponentInParent<Canvas>();
-        //canvasGroup = GetComponent<CanvasGroup>();
+        canvasGroup = GetComponent<CanvasGroup>();
+
+        dragCanvas = inventoryManager.DragCanvas;
     }
 
     public void OnBeginDrag(PointerEventData eventData)
@@ -26,25 +40,31 @@ public class DraggableItem :
         originalParent = transform.parent;
         originalPosition = rect.anchoredPosition;
 
-        // Put on top of everything while dragging
-        transform.SetParent(canvas.transform);
+        var sourceZone = GetComponentInParent<DroppableZone>();
 
-        //canvasGroup.blocksRaycasts = false;
+        transform.SetParent(dragCanvas.transform, true);
+        transform.SetAsLastSibling();
+
+        canvasGroup.blocksRaycasts = false;
+
+        inventoryManager.BeginDrag(this, sourceZone);
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        rect.anchoredPosition += eventData.delta / canvas.scaleFactor;
+        rect.position = eventData.position;
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
-        //canvasGroup.blocksRaycasts = true;
+        canvasGroup.blocksRaycasts = true;
+
+        inventoryManager.EndDrag();
     }
 
-    public void ReturnToOrigin()
+    public void ReturnToOriginalParent()
     {
-        transform.SetParent(originalParent);
+        transform.SetParent(originalParent, false);
         rect.anchoredPosition = originalPosition;
     }
 }

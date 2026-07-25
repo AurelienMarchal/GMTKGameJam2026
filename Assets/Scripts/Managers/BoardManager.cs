@@ -29,9 +29,11 @@ public class BoardManager : MonoBehaviour
     int boardSizeX;
     int boardSizeY;
 
-    public void Start()
+    void Awake()
     {
-        
+        charactersGO = new List<GameObject>();
+        itemsGO = new List<GameObject>();
+        wallsGO = new List<GameObject>();
     }
 
     public void ForceFinishAnimation()
@@ -43,14 +45,11 @@ public class BoardManager : MonoBehaviour
         }
     }
 
-    public void GenerateBoard(GameLayout gameLayout)
+    public void GenerateBoard(LevelData levelData)
     {
-        charactersGO = new List<GameObject>();
-        wallsGO = new List<GameObject>();
-
-        boardSizeX = gameLayout.boardSizeX;
-        boardSizeY = gameLayout.boardSizeY;
-
+        boardSizeX = levelData.boardSizeX;
+        boardSizeY = levelData.boardSizeY;
+        var gameLayout = levelData.startingGameLayout;
         for (int i = -1; i <= boardSizeX; i++)
         {
             for (int j = -1; j <= boardSizeY; j++)
@@ -59,9 +58,10 @@ public class BoardManager : MonoBehaviour
                 {
 
                     var found = false;
-                    foreach (var character in gameLayout.characters)
+
+                    foreach (var goal in levelData.goals)
                     {
-                        if(i == character.goalX && j == character.goalY)
+                        if(i == goal.gridX && j == goal.gridY)
                         {
                             found = true;
                             break;
@@ -119,5 +119,25 @@ public class BoardManager : MonoBehaviour
     public Vector3 GetPositionFromGrid(int gridX, int gridY)
     {
         return new Vector3(boardSizeX/2 - gridX, boardSizeY/2 - gridY);
+    }
+
+    public void ClearBoard()
+    {
+        foreach (var wallGO in wallsGO)
+        {
+            Destroy(wallGO);
+        }
+        wallsGO.Clear();
+        foreach (var characterGO in charactersGO)
+        {
+            Destroy(characterGO);
+        }
+        charactersGO.Clear();
+
+        foreach (var itemGO in itemsGO)
+        {
+            Destroy(itemGO);
+        }
+        itemsGO.Clear();
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public enum GamePhase
 {
@@ -11,6 +12,11 @@ public class GameManager : MonoBehaviour
 {
     public GamePhase gamePhase = GamePhase.Build;
 
+    
+
+    [SerializeField]    
+    LevelData levelData;
+
     [SerializeField]
     BoardManager boardManager;
 
@@ -18,19 +24,18 @@ public class GameManager : MonoBehaviour
     UISequencer uISequencer;
 
     [SerializeField]
-    GameLayout startingLayout;
-
-    List<GameLayout> gameLayouts;
+    Inventory inventory;
 
     [SerializeField]
+    Button restartLevelButton;
+
     List<CharacterActionSequence> characterActionSequencesToExecute;
     
+    GameLayout currentGameLayout;
 
     public int currentTurn = 0;
 
     public int currentCaracterNum = 0;
-
-    GameLayout currentGameLayout; 
 
     bool waitingForAnimation = false;
 
@@ -40,19 +45,16 @@ public class GameManager : MonoBehaviour
         private set;
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Awake()
+    {
+        characterActionSequencesToExecute = new List<CharacterActionSequence>();
+        boardManager.animationFinished.AddListener(() => waitingForAnimation = false);
+        restartLevelButton.onClick.AddListener(() => LoadLevel());
+    }
+
     void Start()
     {
-        currentTurn = 0;
-        currentCaracterNum = 0;
-        gameLayouts = new List<GameLayout>();
-        boardManager.GenerateBoard(startingLayout);
-        boardManager.animationFinished.AddListener(() => waitingForAnimation = false);
-        currentGameLayout = startingLayout.DeepClone();
-        gameLayouts.Add(currentGameLayout);
-        waitingForAnimation = false;
-        stopped = true;
-        gamePhase = GamePhase.Build;
+        LoadLevel();
     }
 
     // Update is called once per frame
@@ -79,6 +81,23 @@ public class GameManager : MonoBehaviour
         
     }
 
+
+    void LoadLevel()
+    {
+        currentTurn = -1;
+        currentCaracterNum = 4;
+        waitingForAnimation = false;
+        stopped = true;
+        gamePhase = GamePhase.Build;
+        boardManager.ClearBoard();
+        boardManager.GenerateBoard(levelData);
+        currentGameLayout = levelData.startingGameLayout.DeepClone();
+        inventory.Clear();
+        inventory.GenenerateFromLevelData(levelData);
+        uISequencer.Clear();
+        uISequencer.LoadFromLevelData(levelData);
+    }
+
     public void Stop()
     {
         if(gamePhase != GamePhase.Play)
@@ -96,7 +115,7 @@ public class GameManager : MonoBehaviour
         {
             gamePhase = GamePhase.Play;
             characterActionSequencesToExecute.Clear();
-            for (int i = 0; i < currentGameLayout.characters.Length; i++)
+            for (int i = 0; i < levelData.characterNum; i++)
             {
                 var uICharacterSequencer = uISequencer.uICharacterSequencers[i];
 
@@ -113,17 +132,16 @@ public class GameManager : MonoBehaviour
         }
 
         stopped = true;
-        gameLayouts = new List<GameLayout>();
         
-        currentGameLayout = startingLayout.DeepClone();
-        gameLayouts.Add(currentGameLayout);
         waitingForAnimation = false;
-        currentTurn = 0;
-        currentCaracterNum = -1;
+        currentTurn = -1;
+        currentCaracterNum = 4;
 
-        for (int i = 0; i < currentGameLayout.characters.Length; i++)
+        currentGameLayout = levelData.startingGameLayout.DeepClone();
+
+        for (int i = 0; i < levelData.characterNum; i++)
         {
-            boardManager.UpdateCharacter(currentGameLayout.characters[i], i, false);
+            boardManager.UpdateCharacter(levelData.startingGameLayout.characters[i], i, false);
         }
 
         gamePhase = GamePhase.Build;
@@ -134,18 +152,25 @@ public class GameManager : MonoBehaviour
     {
         if (waitingForAnimation)
         {
-            return;
+            if (playAnimation)
+            {
+                return;
+            }
+            else
+            {
+                boardManager.ForceFinishAnimation();
+                return;
+            }
         }
 
         if(gamePhase == GamePhase.Build)
         {
             gamePhase = GamePhase.Play;
-            
         }
 
         currentCaracterNum++;
 
-        if(currentCaracterNum >= currentGameLayout.characters.Length)
+        if(currentCaracterNum >= levelData.characterNum)
         {
             currentCaracterNum = 0;
             currentTurn ++;
@@ -173,7 +198,6 @@ public class GameManager : MonoBehaviour
 
         waitingForAnimation = playAnimation;
 
-        gameLayouts.Add(newGameLayout);
         currentGameLayout = newGameLayout;
         
         
@@ -241,7 +265,6 @@ public class GameManager : MonoBehaviour
 
     bool CheckForCollision(GameLayout gameLayout, int gridX, int gridY, int characterNum)
     {   
-
         for (int i = 0; i < gameLayout.characters.Length; i++)
         {
             if(i == characterNum)
@@ -251,30 +274,30 @@ public class GameManager : MonoBehaviour
 
             var otherCharacter = gameLayout.characters[i];
 
+            if(otherCharacter.characterState == CharacterState.Safe)
+            {
+                continue;
+            }
+
             if(gridX == otherCharacter.gridX && gridY == otherCharacter.gridY)
             {
                 return true;
             }
         }
 
-        foreach (var character in gameLayout.characters)
+        foreach (var goal in levelData.goals)
         {
-            if(gridX == character.goalX && gridY == character.goalY)
+            if(gridX == goal.gridX && gridY == goal.gridY)
             {
                 return false;
             }
         }
 
         
-        if(gridX >= gameLayout.boardSizeX || gridX < 0 || gridY >= gameLayout.boardSizeY || gridY < 0)
+        if(gridX >= levelData.boardSizeX || gridX < 0 || gridY >= levelData.boardSizeY || gridY < 0)
         {
             return true;
         }
-
-
-
-
-
 
         return false;
 

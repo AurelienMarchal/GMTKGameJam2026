@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -30,6 +31,8 @@ public class CharacterManager : MonoBehaviour
 
     private float timerBlocked = 0;
 
+    [SerializeField]
+    private TextMeshProUGUI nameText;
 
     void Awake()
     {
@@ -56,6 +59,7 @@ public class CharacterManager : MonoBehaviour
     {
 
         this.character = character;
+        nameText.text = character.name;
         this.goalPosition = goalPosition;
         timerBlocked = 0f;
 

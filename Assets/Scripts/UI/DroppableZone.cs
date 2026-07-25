@@ -25,6 +25,8 @@ public class DroppableZone :
     {
         inventoryManager.DropOn(this);
     }
+
+    
 }
 
 public enum SlotType

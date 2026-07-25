@@ -22,13 +22,7 @@ public class ActionSequenceItem : MonoBehaviour
         globalValueHolder = FindFirstObjectByType<GlobalValueHolder>();
     }
 
-    void Update()
-    {
-        //temp
-        UpdateAccordingToCharacterAction();
-    }
-
-    void UpdateAccordingToCharacterAction()
+    public void UpdateAccordingToCharacterAction()
     {
         if (globalValueHolder.characterActionSpritesNormal.TryGetValue(characterAction, out Sprite sprite))
         {

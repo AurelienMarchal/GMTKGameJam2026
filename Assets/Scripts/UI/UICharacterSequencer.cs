@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 public class UICharacterSequencer : MonoBehaviour
@@ -14,7 +15,8 @@ public class UICharacterSequencer : MonoBehaviour
     [SerializeField]
     GameObject sequencerTilePrefab;
 
-
+    [SerializeField]
+    public TextMeshProUGUI characterNameText;
     
     CharacterAction[] editableCharacterActionSequence;
 
@@ -25,13 +27,10 @@ public class UICharacterSequencer : MonoBehaviour
 
     void Awake()
     {
-        editableCharacterActionSequence = new CharacterAction[size];
-        for (int i = 0; i < editableCharacterActionSequence.Length; i++)
-        {
-            editableCharacterActionSequence[i] = CharacterAction.None;
-        }
+        uISequencerTiles = new List<UISequencerTile>();
+        
         editableCharacterActionSequenceGroupLenghtByIndex = new Dictionary<int, int>();
-        Init();
+        
     }
 
 
@@ -63,9 +62,13 @@ public class UICharacterSequencer : MonoBehaviour
         }
     }
 
-    void Init()
+    public void Init()
     {
-        uISequencerTiles = new List<UISequencerTile>();
+        editableCharacterActionSequence = new CharacterAction[size];
+        for (int i = 0; i < editableCharacterActionSequence.Length; i++)
+        {
+            editableCharacterActionSequence[i] = CharacterAction.None;
+        }
 
         for (int i = 0; i < size; i++)
         {
@@ -84,6 +87,17 @@ public class UICharacterSequencer : MonoBehaviour
 
             uISequencerTiles.Add(uiSequencerTile);
         }
+    }
+
+    public void Clear()
+    {
+        foreach(var uiSequencerTile in uISequencerTiles)
+        {
+            Destroy(uiSequencerTile.gameObject);
+            
+        }
+        uISequencerTiles.Clear();
+        editableCharacterActionSequenceGroupLenghtByIndex.Clear();
     }
 
     void UpdateAccordingToActionSequence()
@@ -161,8 +175,10 @@ public class UICharacterSequencer : MonoBehaviour
 
     public CharacterActionSequence GetEditedCharacterActionSequence()
     {
-        var characterActionSequences = new CharacterActionSequence();
-        characterActionSequences.characterActions = new List<CharacterAction>(editableCharacterActionSequence);
+        var characterActionSequences = new CharacterActionSequence
+        {
+            characterActions = new List<CharacterAction>(editableCharacterActionSequence)
+        };
         return characterActionSequences;
     }
 

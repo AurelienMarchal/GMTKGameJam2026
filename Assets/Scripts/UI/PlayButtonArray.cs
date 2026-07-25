@@ -1,11 +1,14 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class PlayButtonArray : MonoBehaviour
 {   
 
     [SerializeField]
     GameManager gameManager;
+
+    GlobalValueHolder  globalValueHolder;
 
     [SerializeField]
     TwoSpriteButton playButton;
@@ -15,6 +18,9 @@ public class PlayButtonArray : MonoBehaviour
 
     [SerializeField]
     TwoSpriteButton resetButton;
+
+    [SerializeField]
+    Slider animationSpeedSlider;
 
     [SerializeField] public Sprite spritePlayNormal;
     [SerializeField] public Sprite spritePlayPressed;
@@ -26,6 +32,8 @@ public class PlayButtonArray : MonoBehaviour
     void Awake()
     {
         DeactivateOrActivateButtons();
+        globalValueHolder = FindAnyObjectByType<GlobalValueHolder>();
+        animationSpeedSlider.onValueChanged.AddListener((value) => globalValueHolder.animationSpeed = (value * 10f ) + 1f);
     }
 
     // Update is called once per frame

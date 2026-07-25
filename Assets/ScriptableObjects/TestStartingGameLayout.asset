@@ -12,17 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c3de1002b559ad46aad6a3cf8b660ed, type: 3}
   m_Name: TestStartingGameLayout
   m_EditorClassIdentifier: Assembly-CSharp::GameLayout
-  boardSizeX: 5
-  boardSizeY: 5
   characters:
-  - gridX: 2
-    gridY: 4
-    direction: 0
-    goalX: 2
-    goalY: -1
-  - gridX: 2
+  - name: Maurice
+    gridX: 0
     gridY: 0
     direction: 3
-    goalX: 2
-    goalY: 5
+    characterState: 0
+    goalX: 5
+    goalY: 2
+  - name: Loly
+    gridX: 4
+    gridY: 4
+    direction: 0
+    characterState: 0
+    goalX: -1
+    goalY: 2
   items: []

@@ -7,7 +7,9 @@ using UnityEngine;
 public struct ActionSprite
 {
     public CharacterAction action;
-    public Sprite sprite;
+    public Sprite spriteNormal;
+
+    public Sprite spriteOutline;
 }
 
 public class GlobalValueHolder : MonoBehaviour
@@ -19,13 +21,20 @@ public class GlobalValueHolder : MonoBehaviour
     [SerializeField]
     private ActionSprite[] actionSprites;
 
-    public Dictionary<CharacterAction, Sprite> characterActionSprites;
+    public Dictionary<CharacterAction, Sprite> characterActionSpritesNormal;
+
+    public Dictionary<CharacterAction, Sprite> characterActionSpritesOutline;
 
     private void Awake()
     {
-        characterActionSprites = new Dictionary<CharacterAction, Sprite>();
+        characterActionSpritesNormal = new Dictionary<CharacterAction, Sprite>();
 
         foreach (var pair in actionSprites)
-            characterActionSprites[pair.action] = pair.sprite;
+            characterActionSpritesNormal[pair.action] = pair.spriteNormal;
+
+        characterActionSpritesOutline = new Dictionary<CharacterAction, Sprite>();
+
+        foreach (var pair in actionSprites)
+            characterActionSpritesOutline[pair.action] = pair.spriteOutline;
     }
 }

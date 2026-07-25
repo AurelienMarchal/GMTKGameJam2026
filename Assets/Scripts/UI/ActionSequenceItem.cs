@@ -30,7 +30,7 @@ public class ActionSequenceItem : MonoBehaviour
 
     void UpdateAccordingToCharacterAction()
     {
-        if (globalValueHolder.characterActionSprites.TryGetValue(characterAction, out Sprite sprite))
+        if (globalValueHolder.characterActionSpritesNormal.TryGetValue(characterAction, out Sprite sprite))
         {
             characterActionImage.sprite = sprite;
             nbText.text = nb.ToString();

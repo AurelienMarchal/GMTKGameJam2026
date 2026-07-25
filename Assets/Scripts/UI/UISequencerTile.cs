@@ -15,6 +15,34 @@ public class UISequencerTile : MonoBehaviour
     [SerializeField]
     Image characterActionImage;
 
+    [SerializeField]
+    Image backgroundImage;
+
+    [SerializeField]
+    Sprite backgroundSpriteNormal;
+
+    [SerializeField]
+    Sprite backgroundSpriteHightlight;
+
+    [SerializeField]
+    GameObject hightlightGameObject;
+
+    private bool _hightlighted;
+    public bool hightlighted
+    {
+        get
+        {
+            return _hightlighted;
+        }
+        set
+        {
+            _hightlighted = value;
+            hightlightGameObject.SetActive(hightlighted);
+            backgroundImage.sprite = value ? backgroundSpriteHightlight : backgroundSpriteNormal;
+            
+        }
+    }
+
     private GlobalValueHolder globalValueHolder;
     
 
@@ -36,12 +64,13 @@ public class UISequencerTile : MonoBehaviour
     void Awake()
     {
         globalValueHolder = FindFirstObjectByType<GlobalValueHolder>();
+        hightlightGameObject.SetActive(false);
     }
 
     
     void UpdateAccordingToCharacterAction()
     {
-        if (globalValueHolder.characterActionSprites.TryGetValue(characterAction, out Sprite sprite))
+        if (globalValueHolder.characterActionSpritesNormal.TryGetValue(characterAction, out Sprite sprite))
         {
             characterActionImage.sprite = sprite;
             characterActionImage.gameObject.SetActive(true);

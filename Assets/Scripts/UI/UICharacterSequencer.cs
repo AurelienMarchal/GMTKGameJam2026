@@ -9,13 +9,19 @@ public class UICharacterSequencer : MonoBehaviour
     public int characterNum;
 
     [SerializeField]
+    GameManager gameManager;
+
+    [SerializeField]
     GameObject sequencerTilePrefab;
+
+
     
     CharacterAction[] editableCharacterActionSequence;
 
     Dictionary<int, int> editableCharacterActionSequenceGroupLenghtByIndex;
 
     public List<UISequencerTile> uISequencerTiles;
+
 
     void Awake()
     {
@@ -26,6 +32,35 @@ public class UICharacterSequencer : MonoBehaviour
         }
         editableCharacterActionSequenceGroupLenghtByIndex = new Dictionary<int, int>();
         Init();
+    }
+
+
+    void Update()
+    {
+        if(gameManager.gamePhase == GamePhase.Play)
+        {
+            if(gameManager.currentCaracterNum == characterNum && uISequencerTiles.Count > gameManager.currentTurn)
+            {
+                ResetTilesHightlight();
+                uISequencerTiles[gameManager.currentTurn].hightlighted = true;
+            }
+            else
+            {
+                ResetTilesHightlight();
+            }
+        }
+        else
+        {
+            ResetTilesHightlight();
+        }
+    }
+
+    void ResetTilesHightlight()
+    {
+        foreach (var uISequencerTile in uISequencerTiles)
+        {
+            uISequencerTile.hightlighted = false;
+        }
     }
 
     void Init()

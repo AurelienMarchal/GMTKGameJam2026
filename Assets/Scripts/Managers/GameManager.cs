@@ -25,9 +25,10 @@ public class GameManager : MonoBehaviour
     [SerializeField]
     List<CharacterActionSequence> characterActionSequencesToExecute;
     
-    int currentTurn = 0;
 
-    int currentCaracterNum = 0;
+    public int currentTurn = 0;
+
+    public int currentCaracterNum = 0;
 
     GameLayout currentGameLayout; 
 
@@ -118,7 +119,7 @@ public class GameManager : MonoBehaviour
         gameLayouts.Add(currentGameLayout);
         waitingForAnimation = false;
         currentTurn = 0;
-        currentCaracterNum = 0;
+        currentCaracterNum = -1;
 
         for (int i = 0; i < currentGameLayout.characters.Length; i++)
         {
@@ -134,6 +135,20 @@ public class GameManager : MonoBehaviour
         if (waitingForAnimation)
         {
             return;
+        }
+
+        if(gamePhase == GamePhase.Build)
+        {
+            gamePhase = GamePhase.Play;
+            
+        }
+
+        currentCaracterNum++;
+
+        if(currentCaracterNum >= currentGameLayout.characters.Length)
+        {
+            currentCaracterNum = 0;
+            currentTurn ++;
         }
 
         var currentCharacterActionSequence = characterActionSequencesToExecute[currentCaracterNum];
@@ -161,13 +176,7 @@ public class GameManager : MonoBehaviour
         gameLayouts.Add(newGameLayout);
         currentGameLayout = newGameLayout;
         
-        currentCaracterNum++;
-
-        if(currentCaracterNum >= currentGameLayout.characters.Length)
-        {
-            currentCaracterNum = 0;
-            currentTurn ++;
-        }
+        
     }
 
     GameLayout ExecuteCharacterAction(GameLayout gameLayout, CharacterAction characterAction, int characterNum)
@@ -183,24 +192,30 @@ public class GameManager : MonoBehaviour
 
         var newGridX = character.gridX;
         var newGridY = character.gridY;
+
+        var newCharacterState = CharacterState.Idle;
         
         switch (characterAction)
         {
             case CharacterAction.GoNorth:
                 newGridY --;
                 character.direction = Direction.North;
+                newCharacterState = CharacterState.Walking;
                 break;
             case CharacterAction.GoEast:
                 newGridX --;
                 character.direction = Direction.East;
+                newCharacterState = CharacterState.Walking;
                 break;
             case CharacterAction.GoWest:
                 newGridX ++;
                 character.direction = Direction.West;
+                newCharacterState = CharacterState.Walking;
                 break;
             case CharacterAction.GoSouth:
                 newGridY ++;
                 character.direction = Direction.South;
+                newCharacterState = CharacterState.Walking;
                 break;
             default:
                 break;
@@ -213,6 +228,12 @@ public class GameManager : MonoBehaviour
             character.gridX = newGridX;
             character.gridY = newGridY;
         }
+        else
+        {
+            newCharacterState = CharacterState.Blocked;
+        }
+
+        character.characterState = newCharacterState;
 
 
         return gameLayoutCopy;

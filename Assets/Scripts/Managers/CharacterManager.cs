@@ -17,7 +17,6 @@ public class CharacterManager : MonoBehaviour
     SpriteRenderer spriteRenderer;
     private Character character;
 
-    
     private Vector3 goalPosition;
 
     private bool playingAnimation = false;
@@ -29,11 +28,14 @@ public class CharacterManager : MonoBehaviour
 
     private Dictionary<Direction, List<Sprite>> spritesByDirections;
 
+    private float timerBlocked = 0;
 
 
     void Awake()
     {
         spritesByDirections = new Dictionary<Direction, List<Sprite>>();
+
+        timerBlocked = 0f;
 
         foreach (var pair in characterSprites)
             spritesByDirections[pair.direction] = pair.sprites;
@@ -55,13 +57,14 @@ public class CharacterManager : MonoBehaviour
 
         this.character = character;
         this.goalPosition = goalPosition;
+        timerBlocked = 0f;
 
         spriteRenderer.sprite = spritesByDirections[character.direction][0];
        
 
         if (!playAnimation)
         {
-            playingAnimation = false;
+            this.playingAnimation = false;
             this.transform.localPosition = goalPosition;
         }
         else
@@ -78,30 +81,48 @@ public class CharacterManager : MonoBehaviour
             return;
         }
 
-        var gloabalValueHolder = GetComponentInParent<GlobalValueHolder>();
+        var globalValueHolder = GetComponentInParent<GlobalValueHolder>();
 
-
-        var distanceLeft = Vector3.Distance(transform.localPosition, goalPosition);
-
-        if(distanceLeft < 0.01)
+        if(character.characterState == CharacterState.Walking)
         {
-            animationFinished.Invoke();
-            playingAnimation = false;
-            return;
+            
+
+
+            var distanceLeft = Vector3.Distance(transform.localPosition, goalPosition);
+
+            if(distanceLeft < 0.01)
+            {
+                animationFinished.Invoke();
+                playingAnimation = false;
+                return;
+            }
+
+            var distanceToTravelInFrame = Time.deltaTime * globalValueHolder.animationSpeed;
+
+            Vector3 direction = (goalPosition - transform.localPosition).normalized;
+
+            if(distanceToTravelInFrame > distanceLeft)
+            {
+                this.transform.localPosition = goalPosition;
+            }
+            else
+            {
+                this.transform.localPosition = this.transform.localPosition + (direction * distanceToTravelInFrame);
+            }
+        }
+        else if(character.characterState == CharacterState.Blocked ||character.characterState == CharacterState.Idle)
+        {
+            timerBlocked += Time.deltaTime;
+
+            if(timerBlocked > 1 / globalValueHolder.animationSpeed)
+            {
+                animationFinished.Invoke();
+                playingAnimation = false;
+                return;
+            }
         }
 
-        var distanceToTravelInFrame = Time.deltaTime * gloabalValueHolder.animationSpeed;
-
-        Vector3 direction = (goalPosition - transform.localPosition).normalized;
-
-        if(distanceToTravelInFrame > distanceLeft)
-        {
-            this.transform.localPosition = goalPosition;
-        }
-        else
-        {
-            this.transform.localPosition = this.transform.localPosition + (direction * distanceToTravelInFrame);
-        }
+        
 
     }
 

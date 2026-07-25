@@ -10,6 +10,8 @@ public class Character
 
     public Direction direction;
 
+    public CharacterState characterState;
+
     public int goalX;
 
     public int goalY;
@@ -26,5 +28,11 @@ public class Character
         this.direction = character.direction;
         this.goalX = character.goalX;
         this.goalY = character.goalY;
+        this.characterState = character.characterState;
     }
+}
+
+public enum CharacterState
+{
+    Idle, Walking, Blocked
 }

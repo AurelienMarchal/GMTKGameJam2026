@@ -7,8 +7,7 @@ public class UISequencer : MonoBehaviour
     public List<UICharacterSequencer> uICharacterSequencers;
 
 
-
-
+    
 
 
     

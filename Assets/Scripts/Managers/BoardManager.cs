@@ -14,13 +14,13 @@ public class BoardManager : MonoBehaviour
     GameObject itemPrefab;
 
     [SerializeField]
-    GameObject wallPrefab;
+    Transform[] houseSlotTransforms;
+
+    public int nbOfCharacterInHouse = 0;
 
     List<GameObject> charactersGO;
 
     List<GameObject> itemsGO;
-
-    List<GameObject> wallsGO;
 
     List<GameObject> goalsGO;
 
@@ -33,7 +33,7 @@ public class BoardManager : MonoBehaviour
     {
         charactersGO = new List<GameObject>();
         itemsGO = new List<GameObject>();
-        wallsGO = new List<GameObject>();
+        
     }
 
     public void ForceFinishAnimation()
@@ -50,39 +50,8 @@ public class BoardManager : MonoBehaviour
         boardSizeX = levelData.boardSizeX;
         boardSizeY = levelData.boardSizeY;
         var gameLayout = levelData.startingGameLayout;
-        for (int i = -1; i <= boardSizeX; i++)
-        {
-            for (int j = -1; j <= boardSizeY; j++)
-            {
-                if(i < 0 || i >= boardSizeX || j < 0 || j >= boardSizeY)
-                {
-
-                    var found = false;
-
-                    foreach (var goal in levelData.goals)
-                    {
-                        if(i == goal.gridX && j == goal.gridY)
-                        {
-                            found = true;
-                            break;
-                        }
-                    }
-
-                    if (found)
-                    {
-                        continue;
-                    }
-
-                    var wallInstance = Instantiate(
-                        wallPrefab,
-                        transform);
-
-                    wallInstance.transform.localPosition = GetPositionFromGrid(i, j);
-
-                    wallsGO.Add(wallInstance);
-                }
-            }
-        }
+        nbOfCharacterInHouse = 0;
+        
         
         foreach (var character in gameLayout.characters)
         {
@@ -116,18 +85,22 @@ public class BoardManager : MonoBehaviour
         
     }
 
+    public void TeleportCharacterToHouse(Character character, int characterNum)
+    {
+        var characterManager = charactersGO[characterNum].GetComponent<CharacterManager>();
+        characterManager.SetCharacter(character, Vector3.zero, false);
+        characterManager.transform.position = houseSlotTransforms[nbOfCharacterInHouse].position;
+        nbOfCharacterInHouse ++;
+    }
+
     public Vector3 GetPositionFromGrid(int gridX, int gridY)
     {
-        return new Vector3(boardSizeX/2 - gridX, boardSizeY/2 - gridY);
+        return new Vector3(gridX, -gridY);
     }
 
     public void ClearBoard()
     {
-        foreach (var wallGO in wallsGO)
-        {
-            Destroy(wallGO);
-        }
-        wallsGO.Clear();
+        
         foreach (var characterGO in charactersGO)
         {
             Destroy(characterGO);

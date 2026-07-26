@@ -13,18 +13,14 @@ MonoBehaviour:
   m_Name: TestStartingGameLayout
   m_EditorClassIdentifier: Assembly-CSharp::GameLayout
   characters:
-  - name: Maurice
+  - name: Titoune
     gridX: 0
-    gridY: 0
-    direction: 3
+    gridY: 1
+    direction: 2
     characterState: 0
-    goalX: 5
-    goalY: 2
   - name: Loly
-    gridX: 4
-    gridY: 4
+    gridX: 1
+    gridY: 1
     direction: 0
     characterState: 0
-    goalX: -1
-    goalY: 2
   items: []

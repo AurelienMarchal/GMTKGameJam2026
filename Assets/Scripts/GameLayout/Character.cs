@@ -29,5 +29,5 @@ public class Character
 
 public enum CharacterState
 {
-    Idle, Walking, Blocked, Safe
+    Idle, Walking, Blocked, HasReachedGoal
 }

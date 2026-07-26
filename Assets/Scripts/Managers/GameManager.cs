@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
 public enum GamePhase
 {
-    Play, Build
+    Play, Build, Victory
 }
 
 
@@ -144,6 +145,8 @@ public class GameManager : MonoBehaviour
             boardManager.UpdateCharacter(levelData.startingGameLayout.characters[i], i, false);
         }
 
+        boardManager.nbOfCharacterInHouse = 0;
+
         gamePhase = GamePhase.Build;
 
     }
@@ -166,6 +169,34 @@ public class GameManager : MonoBehaviour
         if(gamePhase == GamePhase.Build)
         {
             gamePhase = GamePhase.Play;
+        }
+
+        if(gamePhase == GamePhase.Victory)
+        {
+            stopped = true;
+            return;
+        }
+
+        if(currentCaracterNum >= 0 && currentCaracterNum < levelData.characterNum)
+        {
+            var character = currentGameLayout.characters[currentCaracterNum];
+
+            var goal = CheckForGoal(character);
+
+            if (goal && character.characterState != CharacterState.HasReachedGoal)
+            {
+                character.characterState = CharacterState.HasReachedGoal;
+                character.direction = Direction.South;
+                boardManager.TeleportCharacterToHouse(character, currentCaracterNum);
+            }
+        }
+
+        var victory = CheckForVictory();
+
+        if (victory)
+        {
+            gamePhase = GamePhase.Victory;
+            return;
         }
 
         currentCaracterNum++;
@@ -200,7 +231,6 @@ public class GameManager : MonoBehaviour
 
         currentGameLayout = newGameLayout;
         
-        
     }
 
     GameLayout ExecuteCharacterAction(GameLayout gameLayout, CharacterAction characterAction, int characterNum)
@@ -213,6 +243,11 @@ public class GameManager : MonoBehaviour
         var gameLayoutCopy = gameLayout.DeepClone();
 
         var character = gameLayoutCopy.characters[characterNum];
+
+        if(character.characterState == CharacterState.HasReachedGoal)
+        {
+            return null;
+        }
 
         var newGridX = character.gridX;
         var newGridY = character.gridY;
@@ -227,12 +262,12 @@ public class GameManager : MonoBehaviour
                 newCharacterState = CharacterState.Walking;
                 break;
             case CharacterAction.GoEast:
-                newGridX --;
+                newGridX ++;
                 character.direction = Direction.East;
                 newCharacterState = CharacterState.Walking;
                 break;
             case CharacterAction.GoWest:
-                newGridX ++;
+                newGridX --;
                 character.direction = Direction.West;
                 newCharacterState = CharacterState.Walking;
                 break;
@@ -257,10 +292,38 @@ public class GameManager : MonoBehaviour
             newCharacterState = CharacterState.Blocked;
         }
 
+        
+
         character.characterState = newCharacterState;
 
 
         return gameLayoutCopy;
+    }
+
+    bool CheckForGoal(Character character)
+    {
+        foreach (var goal in levelData.goals)
+        {
+            if(character.gridX == goal.gridX && character.gridY == goal.gridY)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    bool CheckForVictory()
+    {
+        foreach (var character in currentGameLayout.characters)
+        {
+            if(character.characterState != CharacterState.HasReachedGoal)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     bool CheckForCollision(GameLayout gameLayout, int gridX, int gridY, int characterNum)
@@ -274,7 +337,7 @@ public class GameManager : MonoBehaviour
 
             var otherCharacter = gameLayout.characters[i];
 
-            if(otherCharacter.characterState == CharacterState.Safe)
+            if(otherCharacter.characterState == CharacterState.HasReachedGoal)
             {
                 continue;
             }

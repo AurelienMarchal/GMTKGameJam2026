@@ -40,6 +40,8 @@ public class PlayButtonArray : MonoBehaviour
     void Update()
     {
         
+        DeactivateOrActivateButtons();
+        
     }
 
     public void OnPlayPause()
@@ -81,13 +83,21 @@ public class PlayButtonArray : MonoBehaviour
     {
         if(gameManager.gamePhase == GamePhase.Play)
         {
-            
+            playButton.desactivated = false;
+            stepButton.desactivated = false;
             resetButton.desactivated = false;
         }
-        else
+        else if(gameManager.gamePhase == GamePhase.Build)
         {
-            
+            playButton.desactivated = false;
+            stepButton.desactivated = false;
             resetButton.desactivated = true;
+        }
+        else if(gameManager.gamePhase == GamePhase.Victory)
+        {
+            resetButton.desactivated = true;
+            playButton.desactivated = true;
+            stepButton.desactivated = true;
         }
     }
 

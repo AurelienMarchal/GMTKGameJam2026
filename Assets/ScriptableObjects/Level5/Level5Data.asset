@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7bf77fc67d0a430499846dd0910c5f7e, type: 3}
+  m_Name: Level5Data
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  maxTurns: 8
+  startingGameLayout: {fileID: 11400000, guid: 2157d3e44fe534e4db11f8931ff09235, type: 2}
+  boardSizeX: 4
+  boardSizeY: 4
+  characterNum: 3
+  characterActionAndDurations:
+  - characterAction: 4
+    duration: 1
+  - characterAction: 3
+    duration: 4
+  - characterAction: 2
+    duration: 3
+  - characterAction: 3
+    duration: 4
+  - characterAction: 1
+    duration: 4
+  - characterAction: 2
+    duration: 3
+  goals:
+  - gridX: -1
+    gridY: 1
+  - gridX: 4
+    gridY: 2

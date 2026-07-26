@@ -13,7 +13,8 @@ public class GameManager : MonoBehaviour
 {
     public GamePhase gamePhase = GamePhase.Build;
 
-    
+    [SerializeField]
+    LevelCompleteMenu  levelCompleteMenu;
 
     [SerializeField]    
     LevelData levelData;
@@ -79,6 +80,10 @@ public class GameManager : MonoBehaviour
         {
             
         }
+        else if(gamePhase == GamePhase.Victory)
+        {
+            
+        }
         
     }
 
@@ -97,6 +102,7 @@ public class GameManager : MonoBehaviour
         inventory.GenenerateFromLevelData(levelData);
         uISequencer.Clear();
         uISequencer.LoadFromLevelData(levelData);
+        levelCompleteMenu.gameObject.SetActive(false);
     }
 
     public void Stop()
@@ -127,7 +133,7 @@ public class GameManager : MonoBehaviour
 
     public void Reset()
     {
-        if(gamePhase != GamePhase.Play)
+        if(gamePhase == GamePhase.Build)
         {
             return;
         }
@@ -196,6 +202,7 @@ public class GameManager : MonoBehaviour
         if (victory)
         {
             gamePhase = GamePhase.Victory;
+            levelCompleteMenu.gameObject.SetActive(true);
             return;
         }
 

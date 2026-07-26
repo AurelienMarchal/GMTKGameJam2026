@@ -16,6 +16,11 @@ public class UICharacterSequencer : MonoBehaviour
     GameObject sequencerTilePrefab;
 
     [SerializeField]
+    GameObject nightTilePrefab;
+
+    GameObject nightTileInstance;
+
+    [SerializeField]
     public TextMeshProUGUI characterNameText;
     
     CharacterAction[] editableCharacterActionSequence;
@@ -87,6 +92,8 @@ public class UICharacterSequencer : MonoBehaviour
 
             uISequencerTiles.Add(uiSequencerTile);
         }
+
+        nightTileInstance = Instantiate(nightTilePrefab, transform);
     }
 
     public void Clear()
@@ -98,6 +105,11 @@ public class UICharacterSequencer : MonoBehaviour
         }
         uISequencerTiles.Clear();
         editableCharacterActionSequenceGroupLenghtByIndex.Clear();
+
+        if(nightTileInstance != null)
+        {
+            Destroy(nightTileInstance);
+        }
     }
 
     void UpdateAccordingToActionSequence()
